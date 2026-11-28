@@ -103,6 +103,15 @@ npm run acceptance     # everything, including mesh validation (pip install -r s
 
 Requires Node 20+ and a browser with WebGL 2. See [CONTRIBUTING.md](CONTRIBUTING.md) to add a node.
 
+## Security notes
+
+The page ships a strict meta Content-Security-Policy (no third-party hosts, no inline scripts or styles). It has to allow
+`'unsafe-eval'` because the CPU evaluator builds its functions with `new Function`, and `'wasm-unsafe-eval'` for the
+Manifold mesher. The evaluated code is generated from the graph's internal representation (operators, numeric constants
+and parameter slots only), and graphs from share links (`#g=...`), example links and saved work pass through
+`normalizeDoc`, which keeps only known node types and numeric, enum, boolean or length-limited text parameters. No graph
+is fetched from a remote URL, and nothing is uploaded.
+
 ## Accessibility
 
 The interface works with a keyboard (skip link, focusable gizmo arrows that move shapes by 1 mm, accessible menus
@@ -127,4 +136,4 @@ and dialogs, a keyboard alternative to dragging wires), follows your light/dark 
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Vin's Atelier. Shapes you make are yours.
+[MIT](LICENSE) © 2026 Vincent Wesley (Vin's Atelier). Shapes you make are yours.

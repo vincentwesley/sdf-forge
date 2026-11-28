@@ -8,17 +8,13 @@
       name="description"
       content="Build 3D shapes in your browser by connecting nodes: blend, twist, repeat and carve signed distance functions, see them ray-marched in real time, and export watertight STL, 3MF or glTF meshes. By Vin's Atelier."
     />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'"
+    />
     <meta name="author" content="Vin's Atelier" />
     <meta name="theme-color" content="#17181b" />
-    <script>
-      // apply the saved theme before the first paint (no dark flash for light-theme users)
-      try {
-        var t = JSON.parse(localStorage.getItem('sdf-forge:prefs') || '{}').theme;
-        if (t !== 'dark' && t !== 'light')
-          t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    </script>
+    <script src="./theme-init.js"></script>
     <meta property="og:type" content="website" />
     <meta property="og:title" content="SDF Forge — a node-based SDF modeller in the browser" />
     <meta

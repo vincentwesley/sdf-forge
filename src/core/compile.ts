@@ -533,6 +533,8 @@ export function makeEvaluator(
   const params = P ?? new Float32Array(c.paramCount);
   const grids = c.textures ?? [];
   const tex = (slot: number, gx: number, gy: number) => sampleGrid(grids[slot], gx, gy);
+  // new Function needs CSP 'unsafe-eval' (see index.html). Safe: the body is generated from the graph IR, which emits only
+  // operators, numeric literals and P[i] slots; graph params are sanitised by normalizeDoc, never spliced in as text.
   const mk = (body: string, args: string) =>
     new Function('P', 'noise3', 'tex', `"use strict"; return function(${args}) {\n${body}\n};`)(
       params,
