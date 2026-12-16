@@ -2,6 +2,14 @@
 
 Living document: read this first when resuming work on SDF Forge.
 
+## Status
+
+- Status: In review
+- Updated: 2026-12-16
+- This session: health check of `main` (typecheck, lint, unit, build, axe at 375px and desktop in both themes). The Gallery, Share and Export buttons had no accessible name at phone width (their text is hidden at 640px and below); fixed, with a phone-width axe test. `main` also fails lint on `public/theme-init.js`, which security PR #20 already fixes.
+- Next step: merge #20, then this fix PR, then ask Dependabot to recreate #19 (`@dependabot recreate`).
+- Waiting on Vin: the merges above
+
 ## Where things are
 
 * Branch: `ccr-920c777e-aq16kx` (all work), to be merged into `main` through one pull request at the end.

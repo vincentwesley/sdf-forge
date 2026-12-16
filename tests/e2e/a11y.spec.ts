@@ -99,3 +99,14 @@ test('respects reduced motion', async ({ browser }) => {
   expect(parseFloat(dur)).toBeLessThan(0.01);
   await ctx.close();
 });
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`no serious accessibility violations at phone width (${theme})`, async ({ page }) => {
+    // the top bar hides its button text at 640px and below, so the icon buttons need their own names
+    await page.setViewportSize({ width: 375, height: 800 });
+    await openApp(page, { theme, fresh: true });
+    await audit(page, `${theme} phone home + welcome`);
+    await page.getByRole('button', { name: 'No thanks' }).click();
+    await audit(page, `${theme} phone home`);
+  });
+}
