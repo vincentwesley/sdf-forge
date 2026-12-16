@@ -69,6 +69,7 @@ export function TopBar() {
         onClick={() => actions.set({ dialog: 'gallery' })}
         data-tour="gallery"
         data-testid="open-gallery"
+        aria-label="Gallery"
       >
         <LayoutGrid size={16} /> <span className="hide-sm">Gallery</span>
       </button>
@@ -77,6 +78,7 @@ export function TopBar() {
         className="btn ghost"
         onClick={() => actions.set({ dialog: 'share' })}
         data-testid="open-share"
+        aria-label="Share"
       >
         <Share2 size={16} /> <span className="hide-sm">Share</span>
       </button>
@@ -86,6 +88,7 @@ export function TopBar() {
         onClick={() => actions.set({ dialog: 'export' })}
         data-tour="export"
         data-testid="open-export"
+        aria-label="Export"
       >
         <Download size={16} /> <span className="hide-sm">Export</span>
       </button>
