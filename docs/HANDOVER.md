@@ -153,3 +153,13 @@ All merged through PRs #3–#8, with CI green on each, then deployed and checked
 ### What needs Vin
 
 * Optional: social preview image, About box, private vulnerability reporting (NEEDS-VIN.md §2).
+
+## 2026-12-22 bug hunt (builder)
+
+* A share link or `#example=` link opened in a fresh tab replaced the visitor's autosaved shape, and the autosave
+  then wrote over it. `src/boot.ts` `openFromLink` now keeps their own shape one Undo away and copies it to
+  `sdf-forge:doc-before-link` first. Test: `tests/e2e/share.spec.ts`.
+* `decodeDoc` inflated a link whole before checking its size (about 1000:1 possible); it now stops at
+  `MAX_LINK_BYTES`. Test: `tests/unit/share.test.ts`.
+* Read, no finding: compile and IR, node graph validation, mesh export (Manifold level set, coincident-vertex
+  separation, STL/3MF/GLB/OBJ/USDZ writers), embed code escaping.
