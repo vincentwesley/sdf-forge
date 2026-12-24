@@ -35,6 +35,7 @@ All notable changes to SDF Forge are documented here. The format follows
 - Settings with more than four choices (like Material) are a dropdown instead of a row of buttons, and Ctrl+Z / Ctrl+Y work while the dropdown has focus.
 
 ### Fixed
+- The Gallery, Share and Export buttons now have a name for screen readers on phones, where only their icons show.
 - On phones, the Properties tab no longer makes the page 16 px wider than the screen.
 
 ### Changed
