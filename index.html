@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" translate="no" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- a browser's page translation swaps every text node for its own: React then crashes on the next click -->
+    <meta name="google" content="notranslate" />
     <title>SDF Forge — build 3D shapes from signed distance functions</title>
     <meta
       name="description"
