@@ -37,3 +37,40 @@ test('example deep links open the example', async ({ page }) => {
   await openApp(page, { hash: 'example=twisted-vase' });
   expect((await page.evaluate(() => window.sdfForge.state())).title).toBe('Twisted vase');
 });
+
+test('opening a shared link keeps your own saved shape one Undo away', async ({ page, browser }) => {
+  // Make a link to share (any example).
+  await openApp(page, { hash: 'example=twisted-vase' });
+  await page.getByTestId('open-share').click();
+  await expect(page.getByTestId('share-url')).toHaveValue(/#g=[\w-]+$/);
+  const url = await page.getByTestId('share-url').inputValue();
+
+  // A visitor with their own autosaved work opens it in a fresh tab.
+  const ctx = await browser.newContext();
+  const p2 = await ctx.newPage();
+  await openApp(p2);
+  await p2.getByTestId('add-capsule').click();
+  await p2.getByRole('textbox', { name: 'Shape name' }).first().fill('My own work');
+  await p2.getByRole('textbox', { name: 'Shape name' }).first().press('Enter');
+  await expect
+    .poll(() => p2.evaluate(() => JSON.parse(localStorage.getItem('sdf-forge:doc') ?? '{}').title))
+    .toBe('My own work');
+  const p3 = await ctx.newPage();
+  await p3.goto(url);
+  // The note shows for 6 s, which can end before the first frame renders on a software GPU.
+  await expect(p3.getByText(/Ctrl\+Z goes back to your own shape/)).toBeVisible({ timeout: 60_000 });
+  await waitForRender(p3);
+  expect((await p3.evaluate(() => window.sdfForge.state())).title).toBe('Twisted vase');
+  // A copy is kept even after the autosave writes the shared shape.
+  await expect
+    .poll(() => p3.evaluate(() => JSON.parse(localStorage.getItem('sdf-forge:doc') ?? '{}').title))
+    .toBe('Twisted vase');
+  expect(
+    await p3.evaluate(() => JSON.parse(localStorage.getItem('sdf-forge:doc-before-link') ?? '{}').title),
+  ).toBe('My own work');
+  // Undo brings it back.
+  await p3.locator('body').click({ position: { x: 5, y: 5 } });
+  await p3.keyboard.press('Control+z');
+  await expect.poll(() => p3.evaluate(() => window.sdfForge.state().title)).toBe('My own work');
+  await ctx.close();
+});

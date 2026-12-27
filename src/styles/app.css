@@ -1769,3 +1769,25 @@ a.btn {
     max-height: 55%;
   }
 }
+
+/* Windows contrast themes replace every background and drop shadows: what is chosen or drawn as a small shape is redrawn with the theme's own colours. */
+@media (forced-colors: active) {
+  .btn[aria-pressed='true'],
+  .btn.active,
+  .segmented button:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+  :is(.node-eye, .pin-btn)[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .title-input {
+    border-color: Canvas;
+  }
+  .title-input:focus {
+    outline: 2px solid Highlight;
+  }
+}

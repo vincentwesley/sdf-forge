@@ -118,9 +118,41 @@ export async function encodeDoc(doc: SdfDoc): Promise<string> {
   return toBase64Url(z);
 }
 
+/** Largest unpacked link accepted (real documents are a few kB). */
+export const MAX_LINK_BYTES = 2_000_000;
+
+/**
+ * Inflate, stopping as soon as the output passes `limit`. A crafted link can deflate about 1000:1, so
+ * inflating it whole before checking the size could need gigabytes and crash the visitor's tab.
+ */
+async function inflateLimited(data: Uint8Array, limit: number): Promise<Uint8Array> {
+  const reader = new Blob([data as BlobPart])
+    .stream()
+    .pipeThrough(new DecompressionStream('deflate-raw'))
+    .getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) {
+      await reader.cancel().catch(() => {});
+      throw new Error('Link too large');
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
+}
+
 export async function decodeDoc(code: string): Promise<SdfDoc> {
-  const bytes = await streamBytes(fromBase64Url(code.trim()), new DecompressionStream('deflate-raw'));
-  if (bytes.length > 2_000_000) throw new Error('Link too large');
+  const bytes = await inflateLimited(fromBase64Url(code.trim()), MAX_LINK_BYTES);
   return unpack(JSON.parse(new TextDecoder().decode(bytes)));
 }
 

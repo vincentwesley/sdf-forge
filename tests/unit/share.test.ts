@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeDoc, encodeDoc, pack, parseHash, unpack } from '../../src/core/share';
+import { MAX_LINK_BYTES, decodeDoc, encodeDoc, pack, parseHash, unpack } from '../../src/core/share';
 import { EXAMPLES } from '../../src/gallery/examples';
 import { canConnect, normalizeDoc } from '../../src/core/graph/doc';
 import { compile } from '../../src/core/compile';
@@ -84,5 +84,22 @@ describe('document normalisation (untrusted input)', () => {
     expect(canConnect(d, 'c', 'out', 'shape').ok).toBe(false);
     expect(canConnect(d, 's', 'x', 'profile').ok).toBe(false);
     expect(canConnect(d, 'c', 'x', 'profile').ok).toBe(true);
+  });
+});
+
+describe('link size limit', () => {
+  it('rejects a short link that inflates past the limit (and stops inflating there)', async () => {
+    // 64 MB of one repeated byte deflates to ~64 kB: the old code inflated all of it before checking.
+    const big = new Uint8Array(64 * 1024 * 1024).fill(0x20);
+    const z = new Uint8Array(
+      await new Response(
+        new Blob([big]).stream().pipeThrough(new CompressionStream('deflate-raw')),
+      ).arrayBuffer(),
+    );
+    let s = '';
+    for (let i = 0; i < z.length; i += 0x8000) s += String.fromCharCode(...z.subarray(i, i + 0x8000));
+    const code = btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    expect(code.length).toBeLessThan(MAX_LINK_BYTES);
+    await expect(decodeDoc(code)).rejects.toThrow('Link too large');
   });
 });

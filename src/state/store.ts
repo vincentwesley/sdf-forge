@@ -75,7 +75,9 @@ export interface EditorState {
 }
 
 const PREFS_KEY = 'sdf-forge:prefs';
-const DOC_KEY = 'sdf-forge:doc';
+export const DOC_KEY = 'sdf-forge:doc';
+/** The visitor's own shape from just before a shared link or example link replaced it. */
+export const PREVIOUS_DOC_KEY = 'sdf-forge:doc-before-link';
 
 function loadPrefs(): Partial<EditorState> {
   try {

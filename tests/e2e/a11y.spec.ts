@@ -99,3 +99,38 @@ test('respects reduced motion', async ({ browser }) => {
   expect(parseFloat(dur)).toBeLessThan(0.01);
   await ctx.close();
 });
+
+for (const theme of ['dark', 'light'] as const) {
+  test(`no serious accessibility violations at phone width (${theme})`, async ({ page }) => {
+    // the top bar hides its button text at 640px and below, so the icon buttons need their own names
+    await page.setViewportSize({ width: 375, height: 800 });
+    await openApp(page, { theme, fresh: true });
+    await audit(page, `${theme} phone home + welcome`);
+    await page.getByRole('button', { name: 'No thanks' }).click();
+    await audit(page, `${theme} phone home`);
+  });
+}
+
+test('in a Windows contrast theme every chosen button looks different from the rest', async ({ browser }) => {
+  const ctx = await browser.newContext({ forcedColors: 'active' });
+  const page = await ctx.newPage();
+  await openApp(page);
+  const same = await page.evaluate(() => {
+    const look = (e: Element) =>
+      [getComputedStyle(e).backgroundColor, getComputedStyle(e).outlineStyle].join();
+    return [...document.querySelectorAll('[aria-pressed="true"], [aria-checked="true"]')]
+      .filter((on) => on.checkVisibility())
+      .filter((on) =>
+        [...on.parentElement!.children].some(
+          (e) =>
+            e !== on &&
+            e.tagName === on.tagName &&
+            !e.matches('[aria-pressed="true"], [aria-checked="true"]') &&
+            look(e) === look(on),
+        ),
+      )
+      .map((e) => e.textContent!.trim());
+  });
+  expect(same).toEqual([]);
+  await ctx.close();
+});
